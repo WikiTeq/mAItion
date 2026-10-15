@@ -66,6 +66,7 @@
 					{
 						"group": "Connectors",
 						"pages": [
+							"connectors/bitbucket-connector",
 							"connectors/bookstack-connector",
 							"connectors/box-connector",
 							"connectors/confluence-connector",
