@@ -16,6 +16,9 @@ The **Video Inject Filter** (`video_inject`) is a mAItion **Filter**. It runs au
 | Field | Required | Default | Description |
 |---|---|---|---|
 | `dedupe_videos_per_chat` | No | `True` | When `True`, the filter shows a given video only once per chat. Set to `False` to show the video every time it is found. |
+| `max_videos` | no | `3` | Maximum number of videos to show in one answer, across all searches. A video that appears more than once is shown once, even if the links have different timestamps. `0` shows none. |
+
+Valves can be edited after install from **Workspace → Functions** in mAItion.
 
 ## Enabling via ENV
 
