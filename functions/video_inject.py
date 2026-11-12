@@ -143,6 +143,11 @@ class Filter:
             default=True,
             description="Do not show the same video more than once in a chat.",
         )
+        max_videos: int = Field(
+            default=3,
+            ge=0,
+            description="Maximum number of videos to show in one answer, across all searches (0 = none).",
+        )
 
     def __init__(self):
         self.valves = self.Valves()
@@ -207,6 +212,8 @@ class Filter:
         seen = set()
         video_blocks = []
         for video_url in video_urls:
+            if len(video_blocks) >= self.valves.max_videos:
+                break
             key = _video_key(video_url)
             if key in seen:
                 # Do not log the URL or key: a direct video URL can carry a
