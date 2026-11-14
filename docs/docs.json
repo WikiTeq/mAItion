@@ -65,6 +65,7 @@
 					{
 						"group": "Connectors",
 						"pages": [
+							"connectors/asana-connector",
 							"connectors/bookstack-connector",
 							"connectors/box-connector",
 							"connectors/confluence-connector",
