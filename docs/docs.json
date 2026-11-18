@@ -67,6 +67,7 @@
 						"pages": [
 							"connectors/bookstack-connector",
 							"connectors/box-connector",
+							"connectors/clickup-connector",
 							"connectors/confluence-connector",
 							"connectors/database-connector",
 							"connectors/directory-connector",
