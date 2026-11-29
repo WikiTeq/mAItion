@@ -27,6 +27,23 @@ Use the SharePoint Connector to ingest files or site pages from [SharePoint](htt
 Authentication uses Microsoft Entra ID client credentials (an Azure app registration) —
 `client_id`, `client_secret`, and `tenant_id`.
 
+### Create the App Registration
+
+1. Sign in to the [Microsoft Entra admin center](https://entra.microsoft.com) for the tenant that hosts your SharePoint site.
+2. Go to **Entra ID** > **App registrations** and select **New registration**.
+3. Enter a name, for example `maition-sharepoint-connector`. Under **Supported account types**, select the single-tenant option. You don't need a redirect URI. Select **Register**.
+4. On the app's **Overview** page, copy these values:
+   - **Application (client) ID** for `SHAREPOINT1_CLIENT_ID`
+   - **Directory (tenant) ID** for `SHAREPOINT1_TENANT_ID`
+5. Go to **Certificates & secrets** > **Client secrets** and select **New client secret**. Select an expiration and add the secret.
+6. Copy the secret's **Value** (not the **Secret ID**) for `SHAREPOINT1_CLIENT_SECRET`. The value is shown only until you leave the page. When the secret expires, create a new one and update this variable.
+7. Go to **API permissions** > **Add a permission** > **Microsoft Graph** > **Application permissions**. Select `Sites.Read.All` and add it.
+8. Select **Grant admin consent** for your organization. This requires at least the Privileged Role Administrator role.
+
+<Note>
+  `Sites.Read.All` gives the app read access to all site collections in your tenant, not only the site you configure.
+</Note>
+
 ## Required Environment Variables
 
 Set these in `.env.rag`:
