@@ -1173,6 +1173,8 @@ sources:
       #connector_type: "space"                      # optional: workspace (default), space, folder or list
       #connector_ids: "${CLICKUP1_CONNECTOR_IDS}"   # comma-separated; required unless connector_type is workspace
       retrieve_task_comments: true                  # optional, default true
+      #max_retries: 3                               # optional, default 3
+      #max_requests_per_minute: 100                 # optional, default 100
       schedules: "${CLICKUP1_SCHEDULES}"
 ```
 
