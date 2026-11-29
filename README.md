@@ -1114,7 +1114,9 @@ Python SDK. Each task becomes one document with the task title, notes and commen
 
 Requires an Asana [personal access token](https://developers.asana.com/docs/personal-access-token). The token has the
 same access as the Asana user who created it, so the connector sees only the workspaces and projects that user can
-see. To limit what is ingested, create the token for a dedicated Asana user that is a member of only the needed projects.
+see. To narrow that access, create the token for a dedicated Asana user that is a member of only the needed projects.
+Membership alone may not limit access, because a workspace member can also see public projects that they have not
+joined. Check which projects the dedicated account can see, or use project mode to limit ingestion to a single project.
 
 - **Workspace mode** (`project_id` omitted): tasks of every non-archived project in the workspace that the token can
   access. Tasks that belong to no project are not ingested. A task shared by several projects is ingested once.

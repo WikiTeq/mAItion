@@ -40,7 +40,7 @@ Use the Asana Connector to ingest tasks from [Asana](https://asana.com/) into th
 
 The connector uses an Asana [personal access token](https://developers.asana.com/docs/personal-access-token). A personal access token has the same access as the Asana user who created it. The connector can read every workspace, project, and task that this user can see.
 
-To limit what is ingested, create the token for a dedicated Asana user (or guest account) and add that user only to the projects you want to ingest.
+To narrow the token's access, create it for a dedicated Asana user (or guest account) and add that user only to the projects you want to ingest. Project membership alone may not limit access, because a workspace member can also see public projects that they have not joined. Check which projects the dedicated account can see. To limit ingestion to a single project, set `project_id`.
 
 ## Required Environment Variables
 
