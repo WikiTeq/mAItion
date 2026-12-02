@@ -87,7 +87,8 @@
 							"connectors/sharepoint-connector",
 							"connectors/slack-connector",
 							"connectors/trello-connector",
-							"connectors/web-connector"
+							"connectors/web-connector",
+							"connectors/wikijs-connector"
 						]
 					},
 					{
