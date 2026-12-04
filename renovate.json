@@ -6,8 +6,7 @@
 	],
 	"kubernetes": {
 		"managerFilePatterns": [
-			"**/kubernetes/**/*.{yaml,yml}",
-			"**/kustomize/**/*.{yaml,yml}"
+			"compose.*.{yaml,yml}",
 		]
 	},
 	"packageRules": [
@@ -24,7 +23,8 @@
 			],
 			"matchPackageNames": [
 				"ghcr.io/wikiteq/maition-web-ui",
-				"ghcr.io/wikiteq/rag-of-all-trades"
+				"ghcr.io/wikiteq/rag-of-all-trades",
+				"ghcr.io/vedmaka/openwebui-mcp"
 			],
 			"enabled": true,
 			"pinDigests": true,

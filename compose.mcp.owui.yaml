@@ -1,8 +1,7 @@
 services:
   mcp-owui:
-    # openwebui-mcp has no semver release yet; pinned to its latest built commit.
-    # Check for a newer sha-<commit> tag at https://github.com/vedmaka/openwebui-mcp/pkgs/container/openwebui-mcp
-    image: ghcr.io/vedmaka/openwebui-mcp:sha-2bf3dc3a6aac44846e4a1ad99eb16d442211a6f3
+    # Renovate tracks the digest behind latest
+    image: ghcr.io/vedmaka/openwebui-mcp:latest@sha256:d91c9c8298e48d03213e7936fa51488447d5dded2aa3250d2355546da1225940  # yamllint disable-line rule:line-length
     command: [ "--transport", "streamable-http", "--host", "0.0.0.0", "--port", "8001" ]
     restart: unless-stopped
     environment:
