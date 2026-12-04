@@ -1,0 +1,37 @@
+{
+	"$schema": "https://docs.renovatebot.com/renovate-schema.json",
+	"enabledManagers": [
+		"docker-compose",
+		"kubernetes"
+	],
+	"kubernetes": {
+		"managerFilePatterns": [
+			"**/kubernetes/**/*.{yaml,yml}",
+			"**/kustomize/**/*.{yaml,yml}"
+		]
+	},
+	"packageRules": [
+		{
+			"matchPackageNames": [
+				"*"
+			],
+			"enabled": false
+		},
+		{
+			"description": "Track the digest of latest, which is published only for master builds",
+			"matchDatasources": [
+				"docker"
+			],
+			"matchPackageNames": [
+				"ghcr.io/wikiteq/maition-web-ui",
+				"ghcr.io/wikiteq/rag-of-all-trades"
+			],
+			"enabled": true,
+			"pinDigests": true,
+			"allowedVersions": "/^latest$/"
+		}
+	],
+	"addLabels": [
+		"renovate"
+	]
+}
