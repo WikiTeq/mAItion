@@ -2,7 +2,8 @@ services:
 
   # OWUI front-end
   openwebui:
-    image: ghcr.io/wikiteq/maition-web-ui:latest@sha256:12af16c15d90abb98bb075a68dffca9e398a4208531d2cc380575865fe693a00  # yamllint disable-line rule:line-length
+    # yamllint disable-line rule:line-length
+    image: ghcr.io/wikiteq/maition-web-ui:latest@sha256:12af16c15d90abb98bb075a68dffca9e398a4208531d2cc380575865fe693a00
     ports:
       - "${HTTP_WEB_PORT:-3000}:8080"
     depends_on:
@@ -106,7 +107,8 @@ services:
 
   # rag-of-all-trades API
   api:
-    image: ghcr.io/wikiteq/rag-of-all-trades:latest@sha256:47c59ee531ae01fc23a793d7a021638316448f70c228d73d14701fc3097ad28d  # yamllint disable-line rule:line-length
+    # yamllint disable-line rule:line-length
+    image: ghcr.io/wikiteq/rag-of-all-trades:latest@sha256:47c59ee531ae01fc23a793d7a021638316448f70c228d73d14701fc3097ad28d
     extra_hosts:
       - "host.docker.internal:host-gateway"
     depends_on:
@@ -130,7 +132,8 @@ services:
 
   # rag-of-all-trades WORKER
   celery_worker:
-    image: ghcr.io/wikiteq/rag-of-all-trades:latest@sha256:47c59ee531ae01fc23a793d7a021638316448f70c228d73d14701fc3097ad28d  # yamllint disable-line rule:line-length
+    # yamllint disable-line rule:line-length
+    image: ghcr.io/wikiteq/rag-of-all-trades:latest@sha256:47c59ee531ae01fc23a793d7a021638316448f70c228d73d14701fc3097ad28d
     extra_hosts:
       - "host.docker.internal:host-gateway"
     depends_on:
@@ -156,7 +159,8 @@ services:
 
   # rag-of-all-trades BEAT
   celery_beat:
-    image: ghcr.io/wikiteq/rag-of-all-trades:latest@sha256:47c59ee531ae01fc23a793d7a021638316448f70c228d73d14701fc3097ad28d  # yamllint disable-line rule:line-length
+    # yamllint disable-line rule:line-length
+    image: ghcr.io/wikiteq/rag-of-all-trades:latest@sha256:47c59ee531ae01fc23a793d7a021638316448f70c228d73d14701fc3097ad28d
     depends_on:
       postgres:
         condition: service_healthy

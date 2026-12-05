@@ -1,7 +1,7 @@
 services:
   mcp-owui:
-    # Renovate tracks the digest behind latest
-    image: ghcr.io/vedmaka/openwebui-mcp:latest@sha256:d91c9c8298e48d03213e7936fa51488447d5dded2aa3250d2355546da1225940  # yamllint disable-line rule:line-length
+    # yamllint disable-line rule:line-length
+    image: ghcr.io/vedmaka/openwebui-mcp:latest@sha256:d91c9c8298e48d03213e7936fa51488447d5dded2aa3250d2355546da1225940
     command: [ "--transport", "streamable-http", "--host", "0.0.0.0", "--port", "8001" ]
     restart: unless-stopped
     environment:
