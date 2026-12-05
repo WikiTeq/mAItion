@@ -4,11 +4,6 @@
 		"docker-compose",
 		"kubernetes"
 	],
-	"kubernetes": {
-		"managerFilePatterns": [
-			"compose.*.{yaml,yml}",
-		]
-	},
 	"packageRules": [
 		{
 			"matchPackageNames": [
