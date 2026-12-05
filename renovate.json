@@ -1,0 +1,32 @@
+{
+	"$schema": "https://docs.renovatebot.com/renovate-schema.json",
+	"enabledManagers": [
+		"docker-compose"
+	],
+	"packageRules": [
+		{
+			"matchPackageNames": [
+				"*"
+			],
+			"enabled": false
+		},
+		{
+			"description": "Track default-branch builds by date and retain the short commit SHA in the tag",
+			"matchDatasources": [
+				"docker"
+			],
+			"matchPackageNames": [
+				"ghcr.io/vedmaka/openwebui-mcp",
+				"ghcr.io/wikiteq/maition-web-ui",
+				"ghcr.io/wikiteq/rag-of-all-trades"
+			],
+			"matchCurrentValue": "/^[0-9]{8}-[0-9a-f]{7}$/",
+			"enabled": true,
+			"pinDigests": false,
+			"versioning": "regex:^(?<patch>[0-9]{8})-[0-9a-f]{7}$"
+		}
+	],
+	"addLabels": [
+		"renovate"
+	]
+}
