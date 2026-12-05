@@ -1,8 +1,7 @@
 {
 	"$schema": "https://docs.renovatebot.com/renovate-schema.json",
 	"enabledManagers": [
-		"docker-compose",
-		"kubernetes"
+		"docker-compose"
 	],
 	"packageRules": [
 		{
@@ -12,18 +11,19 @@
 			"enabled": false
 		},
 		{
-			"description": "Track the digest of latest, which is published only for master builds",
+			"description": "Track default-branch builds by date and retain the short commit SHA in the tag",
 			"matchDatasources": [
 				"docker"
 			],
 			"matchPackageNames": [
+				"ghcr.io/vedmaka/openwebui-mcp",
 				"ghcr.io/wikiteq/maition-web-ui",
-				"ghcr.io/wikiteq/rag-of-all-trades",
-				"ghcr.io/vedmaka/openwebui-mcp"
+				"ghcr.io/wikiteq/rag-of-all-trades"
 			],
+			"matchCurrentValue": "/^[0-9]{8}-[0-9a-f]{7}$/",
 			"enabled": true,
-			"pinDigests": true,
-			"allowedVersions": "/^latest$/"
+			"pinDigests": false,
+			"versioning": "regex:^(?<patch>[0-9]{8})-[0-9a-f]{7}$"
 		}
 	],
 	"addLabels": [
