@@ -41,11 +41,11 @@ Set these as environment variables, or in a `.env` file `openwebui-mcp` reads at
 | Field | Required | Default | Description |
 |---|---|---|---|
 | `OPENWEBUI_BASE_URL` | yes | — | The URL of your mAItion instance. Use HTTPS for non-local deployments. HTTP is for local loopback only, such as `http://localhost:3000`. Aliases: `OPENWEBUI_URL`, `OWUI_URL` |
-| `OPENWEBUI_API_KEY` | yes | — | An API key for the mAItion instance. Generate a key from Account settings in the mAItion web UI (verify the exact path against your running instance — this can move between versions). Aliases: `OPENWEBUI_TOKEN`, `OWUI_API_KEY`, `OWUI_TOKEN` |
+| `OPENWEBUI_API_KEY` | yes | — | An API key for the mAItion instance. Generate a key from Account settings in the mAItion web UI (verify the exact path against your running instance — this can move between versions). Alias: `OWUI_API_KEY` |
 | `OPENWEBUI_DEFAULT_MODEL` | no | none | The model `ask` uses when the caller does not pass one. Alias: `OWUI_DEFAULT_MODEL` |
 | `OPENWEBUI_ENFORCE_DEFAULT_MODEL` | no | `false` | When `true`, `ask` always uses `OPENWEBUI_DEFAULT_MODEL`, ignoring any model the client passes. Alias: `OWUI_ENFORCE_DEFAULT_MODEL` |
-| `OPENWEBUI_ASK_DESCRIPTION` | no | built-in description | Replaces the first line of the `ask` tool's description shown to MCP clients |
-| `OPENWEBUI_INSTRUCTIONS` | no | none | Alias: `OWUI_INSTRUCTIONS`. Server-level instructions passed to connecting MCP clients |
+| `OPENWEBUI_ASK_DESCRIPTION` | no | built-in description | Replaces the first line of the `ask` tool's description shown to MCP clients. Alias: `OWUI_ASK_DESCRIPTION` |
+| `OPENWEBUI_INSTRUCTIONS` | no | built-in instructions | Server-level instructions passed to connecting MCP clients. The built-in text tells clients to call `ask` first, treating mAItion as a knowledge base. Alias: `OWUI_INSTRUCTIONS` |
 | `OWUI_TIMEOUT_MS` | no | `120000` | Timeout, in milliseconds, for a chat call to mAItion |
 | `OPENWEBUI_CA_BUNDLE` | no | none | Path to a CA certificate to trust when mAItion is served over HTTPS with a self-signed or private certificate. Alias: `OWUI_CA_BUNDLE` |
 | `OPENWEBUI_SSL_VERIFY` | no | `true` | Set to `false` to skip TLS certificate verification on `ask`/`list_models` requests. Does not cover tool-calling traffic, which keeps verifying regardless. Prefer `OPENWEBUI_CA_BUNDLE` instead — disabling verification exposes your API key and chat traffic to interception. Alias: `OWUI_SSL_VERIFY` |
