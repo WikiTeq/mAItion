@@ -98,12 +98,15 @@ Changing these later does not update a model that already exists.
 
 ### Migrating from `CREATE_CUSTOM_WORKSPACE_MODEL`
 
-`CREATE_CUSTOM_WORKSPACE_MODEL=True` still installs `wikiteqcenturion`, but it is
-deprecated and prints a warning. If `MODEL_IMPORT_ENABLE_WIKITEQCENTURION` is also set,
-that flag wins. A file name in `CREATE_CUSTOM_WORKSPACE_MODEL` is no longer supported
-and stops initialization with an error. To migrate a custom file, move it to
-`models/<name>/model.json`, put its `params.system` text in `models/<name>/system.md`,
-and set `MODEL_IMPORT_ENABLE_<NAME>=True`.
+`CREATE_CUSTOM_WORKSPACE_MODEL` still works, but it is deprecated and prints a warning:
+
+- `True` installs `wikiteqcenturion`.
+- `<name>.json` (for example `wikiteqsneakkitifier.json`) installs the model in `models/<name>/`.
+- `False` or empty installs nothing.
+
+If `MODEL_IMPORT_ENABLE_<NAME>` is also set for the same model, that flag wins. A value that does not match
+a model folder stops initialization with an error. To migrate, remove `CREATE_CUSTOM_WORKSPACE_MODEL`
+and set `MODEL_IMPORT_ENABLE_<NAME>=True` for each model you want.
 
 ## model.json Format
 
@@ -145,6 +148,6 @@ These environment variables control workspace model bootstrapping.
 | `ENABLE_OPENAI_API` | Yes, for this feature | `False` | Must be exactly `True` to install models. |
 | `OPENAI_DEFAULT_MODEL` | Yes, for this feature | — | Must be a non-empty model ID. Used as `base_model_id` for every installed model. |
 | `MODEL_IMPORT_ENABLE_<NAME>` | No | unset | `True` or `1` installs the model in `models/<name>/`. `False`, `0` and unset skip it. |
-| `CREATE_CUSTOM_WORKSPACE_MODEL` | No | unset | Deprecated. `True` enables `wikiteqcenturion` when its new flag is unset. |
+| `CREATE_CUSTOM_WORKSPACE_MODEL` | No | unset | Deprecated. `True` installs `wikiteqcenturion`, `<name>.json` installs the model in `models/<name>/`. `MODEL_IMPORT_ENABLE_<NAME>` wins when both are set. |
 | `OWUI_MODEL_PROMPT` | No | unset | Replaces the system prompt of every enabled model when not empty. |
 | `OWUI_MODEL_PROMPT_APPEND` | No | unset | Appends to the system prompt of every enabled model when not empty, separated by a blank line. |

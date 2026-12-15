@@ -32,6 +32,7 @@ PROMPT_FILE = "system.md"
 FLAG_PREFIX = "MODEL_IMPORT_ENABLE_"
 LEGACY_VAR = "CREATE_CUSTOM_WORKSPACE_MODEL"
 LEGACY_MODEL = "wikiteqcenturion"
+LEGACY_SUFFIX = ".json"
 DIR_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
 TRUE_VALUES = ("true", "1")
 FALSE_VALUES = ("false", "0")
@@ -104,31 +105,42 @@ def enabled_names(root, env):
     flags = {name: parse_flag(flag, env.get(flag)) for name, flag in models}
 
     legacy = env.get(LEGACY_VAR, "")
-    legacy_state = parse_legacy(legacy)
-    if legacy_state:
+    legacy_name = legacy_selection(legacy)
+    if legacy_name:
         log(
             f"{LEGACY_VAR} is deprecated. Use "
-            f"{flag_name(LEGACY_MODEL)}=True instead."
+            f"{flag_name(legacy_name)}=True instead."
         )
-        if LEGACY_MODEL not in flags:
+        if legacy_name not in flags:
             raise ModelsImportError(
-                f"{LEGACY_VAR}=True needs the bundled models/{LEGACY_MODEL}/ directory"
+                f"{LEGACY_VAR}='{legacy.strip()}' needs the bundled "
+                f"models/{legacy_name}/ directory"
             )
-        if flags[LEGACY_MODEL] is None:
-            flags[LEGACY_MODEL] = True
+        # An explicit per-model flag always wins over the deprecated selector.
+        if flags[legacy_name] is None:
+            flags[legacy_name] = True
 
     return [name for name, _ in models if flags[name]]
 
 
-def parse_legacy(value):
+def legacy_selection(value):
+    """Return the model name the deprecated selector picks, or None.
+
+    "True" or "1" picks the default bundled model. "<name>.json" picks the model
+    in the <name>/ directory. "False", "0" and empty pick nothing.
+    """
     value = (value or "").strip()
     if value == "" or value.lower() in FALSE_VALUES:
-        return False
+        return None
     if value.lower() in TRUE_VALUES:
-        return True
+        return LEGACY_MODEL
+    name = value[: -len(LEGACY_SUFFIX)] if value.endswith(LEGACY_SUFFIX) else ""
+    if name and DIR_NAME_RE.match(name):
+        return name
     raise ModelsImportError(
-        f"{LEGACY_VAR}='{value}' is no longer supported. Put the model in "
-        f"models/<name>/model.json with a system.md file and set "
+        f"{LEGACY_VAR}='{value}' is not supported. Use True, False or the file "
+        f"name of a bundled model (for example {LEGACY_MODEL}{LEGACY_SUFFIX}). "
+        f"New models need models/<name>/model.json with a system.md file and "
         f"{FLAG_PREFIX}<NAME>=True"
     )
 
@@ -207,7 +219,8 @@ def build_payload(manifest, system_prompt, env):
         for kind in ("READ", "WRITE"):
             if env.get(f"TOOL_MEDIAWIKI_{kind}_ENABLED") == "True":
                 tool_id = f"mediawiki_{kind.lower()}"
-                tool_ids = payload["meta"].setdefault("toolIds", [])
+                tool_ids = payload["meta"].get("toolIds") or []
+                payload["meta"]["toolIds"] = tool_ids
                 if tool_id not in tool_ids:
                     tool_ids.append(tool_id)
     return payload
