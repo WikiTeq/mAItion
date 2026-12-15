@@ -179,10 +179,47 @@ class LegacyTests(ModelsDirCase):
             env = self.env(CREATE_CUSTOM_WORKSPACE_MODEL=value)
             self.assertEqual(mi.enabled_names(self.root, env), [])
 
-    def test_filename_value_fails(self):
-        env = self.env(CREATE_CUSTOM_WORKSPACE_MODEL="wikiteqcenturion.json")
-        with self.assertRaisesRegex(mi.ModelsImportError, "no longer supported"):
-            mi.enabled_names(self.root, env)
+    def test_filename_selects_only_that_model(self):
+        self.add_model("wikiteqsneakkitifier")
+        env = self.env(CREATE_CUSTOM_WORKSPACE_MODEL="wikiteqsneakkitifier.json")
+        err = io.StringIO()
+        with redirect_stderr(err):
+            names = mi.enabled_names(self.root, env)
+        self.assertEqual(names, ["wikiteqsneakkitifier"])
+        self.assertIn("MODEL_IMPORT_ENABLE_WIKITEQSNEAKKITIFIER=True", err.getvalue())
+
+    def test_explicit_flag_wins_over_filename(self):
+        self.add_model("wikiteqsneakkitifier")
+        env = self.env(
+            CREATE_CUSTOM_WORKSPACE_MODEL="wikiteqsneakkitifier.json",
+            MODEL_IMPORT_ENABLE_WIKITEQSNEAKKITIFIER="False",
+        )
+        with redirect_stderr(io.StringIO()):
+            self.assertEqual(mi.enabled_names(self.root, env), [])
+
+    def test_filename_adds_to_other_enabled_models(self):
+        self.add_model("wikiteqsneakkitifier")
+        env = self.env(
+            CREATE_CUSTOM_WORKSPACE_MODEL="wikiteqsneakkitifier.json",
+            MODEL_IMPORT_ENABLE_WIKITEQCENTURION="True",
+        )
+        with redirect_stderr(io.StringIO()):
+            self.assertEqual(
+                mi.enabled_names(self.root, env),
+                ["wikiteqcenturion", "wikiteqsneakkitifier"],
+            )
+
+    def test_filename_of_unknown_model_fails(self):
+        env = self.env(CREATE_CUSTOM_WORKSPACE_MODEL="missing.json")
+        with redirect_stderr(io.StringIO()):
+            with self.assertRaisesRegex(mi.ModelsImportError, "models/missing/"):
+                mi.enabled_names(self.root, env)
+
+    def test_invalid_selector_values_fail(self):
+        for value in ("../x.json", "a/b.json", "x.txt", ".json", "yes"):
+            env = self.env(CREATE_CUSTOM_WORKSPACE_MODEL=value)
+            with self.assertRaisesRegex(mi.ModelsImportError, "not supported"):
+                mi.enabled_names(self.root, env)
 
     def test_alias_without_bundled_model_fails(self):
         os.rename(
@@ -322,6 +359,18 @@ class PayloadTests(ModelsDirCase):
     def test_manifest_without_tool_ids_gets_mediawiki_ids(self):
         data = manifest("alpha")
         del data["meta"]["toolIds"]
+        self.add_model("alpha", data=data)
+        env = self.env(
+            MODEL_IMPORT_ENABLE_ALPHA="1",
+            MEDIAWIKI_API_URL="https://w/api.php",
+            TOOL_MEDIAWIKI_WRITE_ENABLED="True",
+        )
+        ((_, payload),) = mi.prepare(env)
+        self.assertEqual(payload["meta"]["toolIds"], ["mediawiki_write"])
+
+    def test_null_tool_ids_get_mediawiki_ids(self):
+        data = manifest("alpha")
+        data["meta"]["toolIds"] = None
         self.add_model("alpha", data=data)
         env = self.env(
             MODEL_IMPORT_ENABLE_ALPHA="1",
