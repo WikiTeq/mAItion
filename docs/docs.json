@@ -71,6 +71,7 @@
 							"connectors/confluence-connector",
 							"connectors/database-connector",
 							"connectors/directory-connector",
+							"connectors/discord-connector",
 							"connectors/dropbox-connector",
 							"connectors/fireflies-connector",
 							"connectors/gitbook-connector",
