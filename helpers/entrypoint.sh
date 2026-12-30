@@ -179,7 +179,9 @@ do_first_start() {
             if [ -n "$ENABLED_MODELS" ]; then
                 echo ""
                 echo "[Custom entrypoint] Creating Workspace models"
-                API_KEY="$API_KEY" python3 /etc/models_import.py import
+                local -a expected_models
+                mapfile -t expected_models <<< "$ENABLED_MODELS"
+                API_KEY="$API_KEY" python3 /etc/models_import.py import "${expected_models[@]}"
                 echo ""
                 echo "[Custom entrypoint] Making default model private"
                 API_KEY="$API_KEY" python3 /etc/models_import.py core --private

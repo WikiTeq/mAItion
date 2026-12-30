@@ -8,7 +8,7 @@ Commands (all read their settings from the environment):
              calls are made.
   auth       Sign up the admin user, or sign in when signup is closed. Print the
              API token. Exit 1 if no admin token can be obtained.
-  import     Create each enabled workspace model. Needs API_KEY.
+  import     Create the workspace models named by preflight. Needs API_KEY.
   core       Create the core (OPENAI_DEFAULT_MODEL) model record. Needs
              API_KEY. Pass --public or --private.
 
@@ -417,7 +417,18 @@ def main(argv, env):
         print(authenticate(env))
     elif command == "import":
         token = require_token(env)
-        for name, payload in prepare(env):
+        expected_names = argv[1:]
+        if not expected_names:
+            raise ModelsImportError("usage: import <preflight model name> [...]")
+        prepared = prepare(env)
+        names = [name for name, _ in prepared]
+        if names != expected_names:
+            raise ModelsImportError(
+                "enabled models changed after preflight "
+                f"(expected: {', '.join(expected_names)}, "
+                f"found: {', '.join(names) or 'none'})"
+            )
+        for name, payload in prepared:
             log(f"importing '{name}'")
             create_model(token, payload)
     elif command == "core":

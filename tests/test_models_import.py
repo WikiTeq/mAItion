@@ -3,6 +3,7 @@
 import io
 import json
 import os
+import shutil
 import sys
 import tempfile
 import threading
@@ -606,7 +607,7 @@ class ApiTests(ModelsDirCase):
     # --- import
     def test_import_creates_only_enabled_models(self):
         env = self.env(MODEL_IMPORT_ENABLE_ALPHA="1", MODEL_IMPORT_ENABLE_BETA="0")
-        code, _, _ = self.run_main(["import"], env)
+        code, _, _ = self.run_main(["import", "alpha"], env)
         self.assertEqual(code, 0)
         self.assertEqual(list(self.owui.models), ["alpha"])
         self.assertEqual(
@@ -617,19 +618,50 @@ class ApiTests(ModelsDirCase):
 
     def test_import_multiple_models_in_order(self):
         env = self.env(MODEL_IMPORT_ENABLE_ALPHA="1", MODEL_IMPORT_ENABLE_BETA="1")
-        self.run_main(["import"], env)
+        self.run_main(["import", "alpha", "beta"], env)
         self.assertEqual(list(self.owui.models), ["alpha", "beta"])
 
-    def test_disabled_models_send_no_requests(self):
+    def test_import_without_preflight_names_fails(self):
         code, _, _ = self.run_main(["import"], self.env())
-        self.assertEqual(code, 0)
+        self.assertEqual(code, 1)
+        self.assertEqual(self.owui.requests, [])
+
+    def test_import_rejects_model_removed_after_preflight(self):
+        env = self.env(MODEL_IMPORT_ENABLE_ALPHA="1", MODEL_IMPORT_ENABLE_BETA="1")
+        code, out, _ = self.run_main(["preflight"], env)
+        self.assertEqual((code, out), (0, "alpha\nbeta\n"))
+        shutil.rmtree(os.path.join(self.root, "alpha"))
+        code, _, err = self.run_main(["import", *out.splitlines()], env)
+        self.assertEqual(code, 1)
+        self.assertIn("changed after preflight", err)
+        self.assertIn("expected: alpha, beta, found: beta", err)
+        self.assertEqual(self.owui.requests, [])
+
+    def test_import_rejects_empty_selection_after_preflight(self):
+        env = self.env(MODEL_IMPORT_ENABLE_ALPHA="1")
+        code, out, _ = self.run_main(["preflight"], env)
+        self.assertEqual((code, out), (0, "alpha\n"))
+        shutil.rmtree(os.path.join(self.root, "alpha"))
+        code, _, err = self.run_main(["import", *out.splitlines()], env)
+        self.assertEqual(code, 1)
+        self.assertIn("found: none", err)
+        self.assertEqual(self.owui.requests, [])
+
+    def test_import_rejects_model_added_after_preflight(self):
+        env = self.env(MODEL_IMPORT_ENABLE_ALPHA="1", MODEL_IMPORT_ENABLE_GAMMA="1")
+        code, out, _ = self.run_main(["preflight"], env)
+        self.assertEqual((code, out), (0, "alpha\n"))
+        self.add_model("gamma")
+        code, _, err = self.run_main(["import", *out.splitlines()], env)
+        self.assertEqual(code, 1)
+        self.assertIn("expected: alpha, found: alpha, gamma", err)
         self.assertEqual(self.owui.requests, [])
 
     def test_invalid_manifest_sends_no_requests(self):
         folder = self.add_model("alpha")
         os.remove(os.path.join(folder, "system.md"))
         env = self.env(MODEL_IMPORT_ENABLE_ALPHA="1", MODEL_IMPORT_ENABLE_BETA="1")
-        code, _, err = self.run_main(["import"], env)
+        code, _, err = self.run_main(["import", "alpha", "beta"], env)
         self.assertEqual(code, 1)
         self.assertEqual(self.owui.requests, [])
         self.assertIn("system.md", err)
@@ -637,7 +669,7 @@ class ApiTests(ModelsDirCase):
     def test_import_needs_api_key(self):
         for key in ("", "null"):
             env = self.env(MODEL_IMPORT_ENABLE_ALPHA="1", API_KEY=key)
-            code, _, _ = self.run_main(["import"], env)
+            code, _, _ = self.run_main(["import", "alpha"], env)
             self.assertEqual(code, 1)
         self.assertEqual(self.owui.requests, [])
 
@@ -647,7 +679,7 @@ class ApiTests(ModelsDirCase):
                 self.owui.create_status["alpha"] = status
                 self.owui.requests.clear()
                 env = self.env(MODEL_IMPORT_ENABLE_ALPHA="1")
-                code, _, err = self.run_main(["import"], env)
+                code, _, err = self.run_main(["import", "alpha"], env)
                 self.assertEqual(code, 1)
                 self.assertIn("alpha", err)
 
@@ -656,26 +688,26 @@ class ApiTests(ModelsDirCase):
             with self.subTest(body=body):
                 self.owui.create_body["alpha"] = body
                 env = self.env(MODEL_IMPORT_ENABLE_ALPHA="1")
-                code, _, _ = self.run_main(["import"], env)
+                code, _, _ = self.run_main(["import", "alpha"], env)
                 self.assertEqual(code, 1)
 
     def test_unreachable_server_fails(self):
         self.set_base("http://127.0.0.1:9")
         env = self.env(MODEL_IMPORT_ENABLE_ALPHA="1")
-        code, _, err = self.run_main(["import"], env)
+        code, _, err = self.run_main(["import", "alpha"], env)
         self.assertEqual(code, 1)
         self.assertNotIn("tok", err)
 
     def test_partial_failure_then_retry(self):
         env = self.env(MODEL_IMPORT_ENABLE_ALPHA="1", MODEL_IMPORT_ENABLE_BETA="1")
         self.owui.create_status["beta"] = 500
-        code, _, _ = self.run_main(["import"], env)
+        code, _, _ = self.run_main(["import", "alpha", "beta"], env)
         self.assertEqual(code, 1)
         self.assertEqual(list(self.owui.models), ["alpha"])
         # Retry: alpha already exists, beta now works.
         del self.owui.create_status["beta"]
         before = json.dumps(self.owui.models["alpha"], sort_keys=True)
-        code, _, _ = self.run_main(["import"], env)
+        code, _, _ = self.run_main(["import", "alpha", "beta"], env)
         self.assertEqual(code, 0)
         self.assertEqual(list(self.owui.models), ["alpha", "beta"])
         self.assertEqual(json.dumps(self.owui.models["alpha"], sort_keys=True), before)
@@ -683,7 +715,7 @@ class ApiTests(ModelsDirCase):
     def test_existing_model_is_left_unchanged_and_never_updated(self):
         self.owui.models["alpha"] = {"id": "alpha", "name": "kept"}
         env = self.env(MODEL_IMPORT_ENABLE_ALPHA="1")
-        code, _, _ = self.run_main(["import"], env)
+        code, _, _ = self.run_main(["import", "alpha"], env)
         self.assertEqual(code, 0)
         self.assertEqual(self.owui.models["alpha"]["name"], "kept")
         self.assertEqual(
@@ -694,7 +726,7 @@ class ApiTests(ModelsDirCase):
     def test_real_401_is_not_treated_as_existing(self):
         self.owui.create_status["alpha"] = 401  # permission failure, model absent
         env = self.env(MODEL_IMPORT_ENABLE_ALPHA="1")
-        code, _, _ = self.run_main(["import"], env)
+        code, _, _ = self.run_main(["import", "alpha"], env)
         self.assertEqual(code, 1)
         self.assertNotIn("alpha", self.owui.models)
 
@@ -702,7 +734,7 @@ class ApiTests(ModelsDirCase):
         self.owui.models["alpha"] = {"id": "alpha"}
         self.owui.lookup_status = 500
         env = self.env(MODEL_IMPORT_ENABLE_ALPHA="1")
-        code, _, _ = self.run_main(["import"], env)
+        code, _, _ = self.run_main(["import", "alpha"], env)
         self.assertEqual(code, 1)
 
     # --- core
