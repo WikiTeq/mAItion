@@ -87,6 +87,7 @@
 							"connectors/s3-connector",
 							"connectors/serpapi-connector",
 							"connectors/sharepoint-connector",
+							"connectors/slab-connector",
 							"connectors/slack-connector",
 							"connectors/trello-connector",
 							"connectors/web-connector",
